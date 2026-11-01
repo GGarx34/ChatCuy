@@ -1,0 +1,72 @@
+    table_name     |     column_name     |        data_type         | is_nullable 
+-------------------+---------------------+--------------------------+-------------
+ business_users    | business_id         | uuid                     | NO
+ business_users    | user_id             | text                     | NO
+ business_users    | role                | text                     | NO
+ business_users    | created_at          | timestamp with time zone | NO
+ businesses        | id                  | uuid                     | NO
+ businesses        | name                | text                     | NO
+ businesses        | slug                | text                     | NO
+ businesses        | status              | text                     | NO
+ businesses        | timezone            | text                     | NO
+ businesses        | created_at          | timestamp with time zone | NO
+ businesses        | updated_at          | timestamp with time zone | NO
+ conversations     | id                  | uuid                     | NO
+ conversations     | business_id         | uuid                     | NO
+ conversations     | customer_id         | uuid                     | NO
+ conversations     | whatsapp_account_id | uuid                     | NO
+ conversations     | status              | text                     | NO
+ conversations     | assigned_to         | text                     | YES
+ conversations     | created_at          | timestamp with time zone | NO
+ conversations     | updated_at          | timestamp with time zone | NO
+ customers         | id                  | uuid                     | NO
+ customers         | business_id         | uuid                     | NO
+ customers         | phone_number        | text                     | NO
+ customers         | name                | text                     | YES
+ customers         | created_at          | timestamp with time zone | NO
+ messages          | id                  | uuid                     | NO
+ messages          | business_id         | uuid                     | NO
+ messages          | conversation_id     | uuid                     | NO
+ messages          | direction           | text                     | NO
+ messages          | message_type        | text                     | NO
+ messages          | content             | text                     | YES
+ messages          | media_url           | text                     | YES
+ messages          | created_at          | timestamp with time zone | NO
+ order_items       | id                  | uuid                     | NO
+ order_items       | business_id         | uuid                     | NO
+ order_items       | order_id            | uuid                     | NO
+ order_items       | product_id          | uuid                     | YES
+ order_items       | product_name        | text                     | NO
+ order_items       | quantity            | integer                  | NO
+ order_items       | unit_price          | numeric                  | NO
+ order_items       | subtotal            | numeric                  | YES
+ orders            | id                  | uuid                     | NO
+ orders            | business_id         | uuid                     | NO
+ orders            | customer_id         | uuid                     | NO
+ orders            | conversation_id     | uuid                     | YES
+ orders            | order_number        | text                     | NO
+ orders            | status              | text                     | NO
+ orders            | total_amount        | numeric                  | NO
+ orders            | notes               | text                     | YES
+ orders            | created_at          | timestamp with time zone | NO
+ orders            | updated_at          | timestamp with time zone | NO
+ products          | id                  | uuid                     | NO
+ products          | business_id         | uuid                     | NO
+ products          | sku                 | text                     | NO
+ products          | name                | text                     | NO
+ products          | description         | text                     | YES
+ products          | price               | numeric                  | NO
+ products          | stock               | integer                  | NO
+ products          | image_url           | text                     | YES
+ products          | is_active           | boolean                  | NO
+ products          | created_at          | timestamp with time zone | NO
+ products          | updated_at          | timestamp with time zone | NO
+ whatsapp_accounts | id                  | uuid                     | NO
+ whatsapp_accounts | business_id         | uuid                     | NO
+ whatsapp_accounts | provider            | text                     | NO
+ whatsapp_accounts | session_name        | text                     | NO
+ whatsapp_accounts | phone_number        | text                     | YES
+ whatsapp_accounts | status              | text                     | NO
+ whatsapp_accounts | created_at          | timestamp with time zone | NO
+(68 rows)
+
