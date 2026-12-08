@@ -1,5 +1,19 @@
 .env
 .env.*
 !.env.example
+!web/.env.production.example
 secrets/
 backups/
+# Generated API files
+api/node_modules/
+api/dist/
+# Proxy host sementara (dibuat ulang oleh startproxy.ps1)
+_proxy_run.cjs
+# Generated web files
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/.env.local
+web/*.tsbuildinfo
+.opencode/

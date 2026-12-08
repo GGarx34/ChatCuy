@@ -1,0 +1,276 @@
+[
+  {
+    "name": "ChatCuy — Billing Events",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "billing-events",
+          "responseMode": "onReceived",
+          "options": {}
+        },
+        "id": "node-webhook-billing",
+        "name": "Billing Event Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [0, 0],
+        "webhookId": "billing-events-chatcuy"
+      },
+      {
+        "parameters": {
+          "mode": "rules",
+          "rules": {
+            "rules": [
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "subscription.trial_ending",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "subscription.expiring",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "subscription.expired",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "subscription.suspended",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "subscription.reactivated",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-switch-billing",
+        "name": "Jenis Billing Event?",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [220, 0]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-trial-text",
+                "name": "text",
+                "value": "=⏰ *Trial ChatCuy Hampir Berakhir*\n\nHalo *{{ $('Billing Event Webhook').item.json.body.business_name }}*! Trial Anda tersisa *{{ $('Billing Event Webhook').item.json.body.days_remaining }} hari* lagi.\n\nAktifkan langganan sekarang agar toko tidak terganggu:\n👉 {{ $('Billing Event Webhook').item.json.body.dashboard_url }}/langganan\n\nAda pertanyaan? Balas pesan ini! 🙏",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-trial",
+        "name": "Pesan Trial Ending",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, -220]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-expiring-text",
+                "name": "text",
+                "value": "=⚠️ *Langganan ChatCuy Akan Berakhir*\n\nHalo *{{ $('Billing Event Webhook').item.json.body.business_name }}*! Langganan Anda berakhir dalam *{{ $('Billing Event Webhook').item.json.body.days_remaining }} hari*.\n\nPerbarui sekarang:\n👉 {{ $('Billing Event Webhook').item.json.body.dashboard_url }}/langganan\n\nJangan sampai layanan terputus ya! 🙏",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-expiring",
+        "name": "Pesan Expiring",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, -110]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-expired-text",
+                "name": "text",
+                "value": "=❌ *Langganan ChatCuy Telah Berakhir*\n\nHalo *{{ $('Billing Event Webhook').item.json.body.business_name }}*, langganan Anda sudah berakhir. Bot WhatsApp dan fitur otomatis dinonaktifkan sementara.\n\nAktifkan kembali:\n👉 {{ $('Billing Event Webhook').item.json.body.dashboard_url }}/langganan",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-expired",
+        "name": "Pesan Expired",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 0]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-suspended-text",
+                "name": "text",
+                "value": "=🔴 *Akun ChatCuy Disuspend*\n\nHalo *{{ $('Billing Event Webhook').item.json.body.business_name }}*, akun Anda disuspend karena langganan tidak aktif.\n\nHubungi support atau perpanjang di:\n👉 {{ $('Billing Event Webhook').item.json.body.dashboard_url }}/langganan",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-suspended",
+        "name": "Pesan Suspended",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 110]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-reactivated-text",
+                "name": "text",
+                "value": "=✅ *Langganan ChatCuy Aktif Kembali!*\n\nHalo *{{ $('Billing Event Webhook').item.json.body.business_name }}*! Langganan Anda sudah aktif. Bot WhatsApp dan semua fitur kembali berjalan normal.\n\nTerima kasih telah memperpanjang! 🎉",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-reactivated",
+        "name": "Pesan Reactivated",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 220]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://api:3000/n8n/send",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-webhook-secret",
+                "value": "8f3c1d2e4a5b60718c9d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ session: $('Billing Event Webhook').item.json.body.session, chatId: $('Billing Event Webhook').item.json.body.owner_chatId, text: $json.text }) }}",
+          "options": {}
+        },
+        "id": "node-send-billing",
+        "name": "Kirim Notif Billing",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [660, 0]
+      }
+    ],
+    "connections": {
+      "Billing Event Webhook": {
+        "main": [
+          [{ "node": "Jenis Billing Event?", "type": "main", "index": 0 }]
+        ]
+      },
+      "Jenis Billing Event?": {
+        "main": [
+          [{ "node": "Pesan Trial Ending", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Expiring", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Expired", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Suspended", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Reactivated", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Trial Ending": {
+        "main": [
+          [{ "node": "Kirim Notif Billing", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Expiring": {
+        "main": [
+          [{ "node": "Kirim Notif Billing", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Expired": {
+        "main": [
+          [{ "node": "Kirim Notif Billing", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Suspended": {
+        "main": [
+          [{ "node": "Kirim Notif Billing", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Reactivated": {
+        "main": [
+          [{ "node": "Kirim Notif Billing", "type": "main", "index": 0 }]
+        ]
+      }
+    },
+    "settings": { "executionOrder": "v1" },
+    "staticData": null,
+    "meta": null,
+    "pinData": null,
+    "tags": []
+  }
+]

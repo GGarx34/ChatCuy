@@ -1,0 +1,335 @@
+[
+  {
+    "name": "ChatCuy — Order Notification",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "order-events",
+          "responseMode": "onReceived",
+          "options": {}
+        },
+        "id": "node-webhook-order",
+        "name": "Order Event Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [0, 0],
+        "webhookId": "order-events-chatcuy"
+      },
+      {
+        "parameters": {
+          "mode": "rules",
+          "rules": {
+            "rules": [
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "order.created",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "order.confirmed",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "order.completed",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "order.cancelled",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": { "version": 2 },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.event }}",
+                      "rightValue": "payment.verified",
+                      "operator": { "type": "string", "operation": "equals" }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-switch-order",
+        "name": "Jenis Event?",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [220, 0]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-created-text",
+                "name": "text",
+                "value": "=Halo *{{ $('Order Event Webhook').item.json.body.customer_name }}*! 🎉\nPesanan kamu di *{{ $('Order Event Webhook').item.json.body.business_name }}* sudah kami terima!\n\n📋 *No. Pesanan:* {{ $('Order Event Webhook').item.json.body.order_code }}\n🛍️ *Item:* {{ $('Order Event Webhook').item.json.body.items_summary }}\n💰 *Total:* Rp {{ (Math.round(Number($('Order Event Webhook').item.json.body.total_amount))).toLocaleString('id-ID') }}\n\nKami akan segera konfirmasi pesananmu. Terima kasih! 🙏",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-created",
+        "name": "Pesan Customer - Dibuat",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, -220]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-confirmed-text",
+                "name": "text",
+                "value": "=Pesanan *{{ $('Order Event Webhook').item.json.body.order_code }}* di *{{ $('Order Event Webhook').item.json.body.business_name }}* sudah *DIKONFIRMASI* ✅\nSilakan lakukan pembayaran dan kirimkan buktinya ke chat ini. 💳",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-confirmed",
+        "name": "Pesan Customer - Dikonfirmasi",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, -110]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-completed-text",
+                "name": "text",
+                "value": "=Pesanan *{{ $('Order Event Webhook').item.json.body.order_code }}* sudah *SELESAI* ✅🎊\nTerima kasih sudah berbelanja di *{{ $('Order Event Webhook').item.json.body.business_name }}*! Semoga puas ya kak 😊",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-completed",
+        "name": "Pesan Customer - Selesai",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 0]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-cancelled-text",
+                "name": "text",
+                "value": "=Pesanan *{{ $('Order Event Webhook').item.json.body.order_code }}* di *{{ $('Order Event Webhook').item.json.body.business_name }}* telah *DIBATALKAN* ❌\nHubungi kami jika ada pertanyaan ya kak. 🙏",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-cancelled",
+        "name": "Pesan Customer - Dibatalkan",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 110]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-payment-text",
+                "name": "text",
+                "value": "=Pembayaran pesanan *{{ $('Order Event Webhook').item.json.body.order_code }}* sudah *TERVERIFIKASI* ✅💚\nPesanan sedang kami proses. Terima kasih kak! 🙏",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-payment",
+        "name": "Pesan Customer - Bayar Terverifikasi",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [440, 220]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://api:3000/n8n/send",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-webhook-secret",
+                "value": "8f3c1d2e4a5b60718c9d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ session: $('Order Event Webhook').item.json.body.session, chatId: $('Order Event Webhook').item.json.body.chatId, text: $json.text }) }}",
+          "options": {}
+        },
+        "id": "node-send-customer",
+        "name": "Kirim ke Customer",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [660, 0]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "assignment-owner-text",
+                "name": "owner_text",
+                "value": "=📦 *[{{ { 'order.created': 'Pesanan Baru', 'order.confirmed': 'Dikonfirmasi', 'order.completed': 'Selesai', 'order.cancelled': 'Dibatalkan', 'payment.verified': 'Bayar Terverifikasi' }[$('Order Event Webhook').item.json.body.event] }}]* Order {{ $('Order Event Webhook').item.json.body.order_code }}\n👤 {{ $('Order Event Webhook').item.json.body.customer_name }} ({{ $('Order Event Webhook').item.json.body.customer_phone }})\n🛍️ {{ $('Order Event Webhook').item.json.body.items_summary }}\n💰 Rp {{ (Math.round(Number($('Order Event Webhook').item.json.body.total_amount))).toLocaleString('id-ID') }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-set-owner",
+        "name": "Notif Owner",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [880, 0]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://api:3000/n8n/send",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-webhook-secret",
+                "value": "8f3c1d2e4a5b60718c9d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ session: $('Order Event Webhook').item.json.body.owner_session, chatId: $('Order Event Webhook').item.json.body.owner_chatId, text: $json.owner_text }) }}",
+          "options": {}
+        },
+        "id": "node-send-owner",
+        "name": "Kirim ke Owner",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [1100, 0]
+      }
+    ],
+    "connections": {
+      "Order Event Webhook": {
+        "main": [
+          [{ "node": "Jenis Event?", "type": "main", "index": 0 }]
+        ]
+      },
+      "Jenis Event?": {
+        "main": [
+          [{ "node": "Pesan Customer - Dibuat", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Customer - Dikonfirmasi", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Customer - Selesai", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Customer - Dibatalkan", "type": "main", "index": 0 }],
+          [{ "node": "Pesan Customer - Bayar Terverifikasi", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Customer - Dibuat": {
+        "main": [
+          [{ "node": "Kirim ke Customer", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Customer - Dikonfirmasi": {
+        "main": [
+          [{ "node": "Kirim ke Customer", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Customer - Selesai": {
+        "main": [
+          [{ "node": "Kirim ke Customer", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Customer - Dibatalkan": {
+        "main": [
+          [{ "node": "Kirim ke Customer", "type": "main", "index": 0 }]
+        ]
+      },
+      "Pesan Customer - Bayar Terverifikasi": {
+        "main": [
+          [{ "node": "Kirim ke Customer", "type": "main", "index": 0 }]
+        ]
+      },
+      "Kirim ke Customer": {
+        "main": [
+          [{ "node": "Notif Owner", "type": "main", "index": 0 }]
+        ]
+      },
+      "Notif Owner": {
+        "main": [
+          [{ "node": "Kirim ke Owner", "type": "main", "index": 0 }]
+        ]
+      }
+    },
+    "settings": { "executionOrder": "v1" },
+    "staticData": null,
+    "meta": null,
+    "pinData": null,
+    "tags": []
+  }
+]

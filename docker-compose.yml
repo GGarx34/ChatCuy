@@ -5,7 +5,7 @@ services:
     image: docker.n8n.io/n8nio/n8n:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5680:5678"
+      - "127.0.0.1:${N8N_PORT:-5680}:5678"
     environment:
       TZ: Asia/Jakarta
       GENERIC_TIMEZONE: Asia/Jakarta
@@ -21,12 +21,31 @@ services:
     image: decolua/9router:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:20128:20128"
+      - "127.0.0.1:${ROUTER_PORT:-20229}:20128"
     environment:
       DATA_DIR: /app/data
       INITIAL_PASSWORD: ${ROUTER_INITIAL_PASSWORD:?ROUTER_INITIAL_PASSWORD belum diatur}
     volumes:
       - 9router_data:/app/data
+
+  waha:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WAHA_PORT:-3010}:3000"
+    environment:
+      TZ: Asia/Jakarta
+      WHATSAPP_API_KEY: ${WAHA_API_KEY:?WAHA_API_KEY belum diatur}
+      WHATSAPP_DEFAULT_ENGINE: NOWEB
+      WHATSAPP_HOOK_URL: ${WAHA_HOOK_URL:-}
+      WHATSAPP_HOOK_EVENTS: ${WAHA_HOOK_EVENTS:-message,session.status}
+      # Proxy opsional (kosong secara default agar dev & deploy identik tanpa proxy host).
+      WHATSAPP_PROXY_SERVER: ${WHATSAPP_PROXY_SERVER:-}
+      WHATSAPP_PROXY_SERVER_USERNAME: ${WHATSAPP_PROXY_SERVER_USERNAME:-}
+      WHATSAPP_PROXY_SERVER_PASSWORD: ${WHATSAPP_PROXY_SERVER_PASSWORD:-}
+    volumes:
+      - waha_sessions:/app/.sessions
+    shm_size: "512m"
 
   postgres:
     image: postgres:17-alpine
@@ -51,17 +70,60 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      PORT: "3000"
-      HOST: 0.0.0.0
+      PORT: ${API_PORT:-3000}
+      HOST: ${API_HOST:-0.0.0.0}
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB:?POSTGRES_DB belum diatur}
       DB_USER: chatcuy_api_login
       DB_PASSWORD: ${CHATCUY_API_DB_PASSWORD:?CHATCUY_API_DB_PASSWORD belum diatur}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET belum diatur}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+      APP_BASE_URL: ${APP_BASE_URL}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      WEB_APP_URL: ${WEB_APP_URL:-}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+      MIDTRANS_WEBHOOK_URL: ${MIDTRANS_WEBHOOK_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URL: ${GOOGLE_OAUTH_REDIRECT_URL:-}
+      N8N_BILLING_WEBHOOK_URL: ${N8N_BILLING_WEBHOOK_URL:-}
+      N8N_BILLING_WEBHOOK_SECRET: ${N8N_BILLING_WEBHOOK_SECRET:-}
+      WAHA_BASE_URL: ${WAHA_BASE_URL:-}
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_WEBHOOK_SECRET: ${WAHA_WEBHOOK_SECRET:-}
+      WAHA_HOOK_URL: ${WAHA_HOOK_URL:-}
+      N8N_BASE_URL: ${N8N_BASE_URL:-}
+      WAHA_SESSION: ${WAHA_SESSION:-default}
+      SUBSCRIPTION_CHECK_INTERVAL_MS: ${SUBSCRIPTION_CHECK_INTERVAL_MS:-600000}
+      UPLOAD_DIR: /app/uploads
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000}
+      ROUTER_URL: ${ROUTER_URL:-http://9router:20128/v1/chat/completions}
+      ROUTER_API_KEY: ${ROUTER_API_KEY:-}
+      ROUTER_MODEL: ${ROUTER_MODEL:-gemini/gemini-3.5-flash-lite}
+      WA_TYPING_DELAY_MIN_MS: ${WA_TYPING_DELAY_MIN_MS:-1200}
+      WA_TYPING_DELAY_MAX_MS: ${WA_TYPING_DELAY_MAX_MS:-3200}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${API_BIND_HOST:-127.0.0.1}:${API_PORT:-3000}:${API_PORT:-3000}"
+    volumes:
+      - uploads_data:/app/uploads
 
 volumes:
   n8n_data:
   9router_data:
+  waha_sessions:
   postgres_data:
+  uploads_data:
+
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      # Jaringan kampus memotong paket besar: turunkan MTU agar TLS/HTTP tidak putus.
+      com.docker.network.driver.mtu: "1360"

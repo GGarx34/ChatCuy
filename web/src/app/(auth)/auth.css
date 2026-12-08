@@ -1,0 +1,6 @@
+/* Hallmark · layout auth: satu kolom di bawah 900px */
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
